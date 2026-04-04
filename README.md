@@ -6,7 +6,7 @@
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-2D3748?style=for-the-badge&logo=langchain)](https://langchain-ai.github.io/langgraph/)
-[![OpenRouter](https://img.shields.io/badge/OpenRouter-Qwen_3_Coder-6929F4?style=for-the-badge)](https://openrouter.ai/)
+[![OpenRouter](https://img.shields.io/badge/OpenRouter-Llama_3.3-6929F4?style=for-the-badge)](https://openrouter.ai/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-522D80?style=for-the-badge)](https://www.trychroma.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 
@@ -14,12 +14,12 @@
 
 ## ✨ Key Features
 
-- 🧠 **Autonomous DAG Orchestration**: Powered by **LangGraph**, the agent executes a sophisticated, multi-stage Directed Acyclic Graph (DAG) to decompose codebases logicallly.
+- 🧠 **Autonomous DAG Orchestration**: Powered by **LangGraph**, the agent executes a sophisticated, multi-stage Directed Acyclic Graph (DAG) to decompose codebases logically.
 - 🌳 **Polyglot AST Extraction**: Utilizes **Tree-sitter** for lazy-loading and deep structural analysis of `Python`, `JavaScript`, and `TypeScript`.
 - 🔍 **Local Semantic Memory**: Implements **ChromaDB** with **local ONNX-backed embeddings** (`all-MiniLM-L6-v2`) for instant, private, and free semantic code search.
 - ⚡ **Real-time Pipeline Streaming**: A modern **FastAPI** backend streams live analysis progress directly to the UI via **WebSockets**.
 - 💅 **High-Fidelity Dashboard**: A gorgeous, dark-mode SPA built with **Tailwind CSS**, featuring dynamic metrics, interactive module maps, and architecture visualizations.
-- 🤖 **Infinite Context via OpenRouter**: Seamlessly routes through 100+ models, currently optimized for **Qwen-3 Coder** to handle enterprise-scale repositories.
+- 🤖 **Flexible LLM Routing via OpenRouter**: Seamlessly routes through 100+ models, currently optimized for **Llama-3.3** to handle enterprise-scale repositories.
 
 ---
 
@@ -87,8 +87,9 @@ Visit **`http://localhost:8000`** and begin your first analysis.
 
 - `main.py`: The central FastAPI gateway handling HTTP, WebSockets, and environment orchestration.
 - `agent/`:
-    - `graph.py`: Defines the LangGraph topology and state logic.
+    - `graph.py`: Defines the LangGraph topology and workflow orchestration.
     - `nodes.py`: The implementation layer for each LLM-backed analysis stage.
+    - `state.py`: Defines the strictly typed LangGraph state schema.
     - `prompts.py`: Highly-tuned system instructions for senior developer personas.
 - `utils/`:
     - `repo.py`: Robust Git management and local OS temp buffering logic.

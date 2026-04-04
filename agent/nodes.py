@@ -20,7 +20,7 @@ from utils import repo as repo_utils
 from utils import parser as parser_utils
 
 # ── Model Configuration ─────────────────────────────────────────────────────
-OPENROUTER_MODEL = "qwen/qwen3-coder:free"
+OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free"
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -31,7 +31,12 @@ def _call_llm(api_key: str, prompt: str) -> str:
         api_key=api_key,
     )
     
-    max_retries = 3
+    # ── Mandatory Cooling for Free Tier ──────────────────────────────────
+    if ":free" in OPENROUTER_MODEL:
+        # Proactively wait 8s to stay under the 8 RPM limit.
+        time.sleep(8)
+
+    max_retries = 5
     for attempt in range(max_retries):
         try:
             response = client.chat.completions.create(
@@ -40,9 +45,13 @@ def _call_llm(api_key: str, prompt: str) -> str:
             )
             return response.choices[0].message.content
         except Exception as e:
-            if "429" in str(e) and attempt < max_retries - 1:
-                print(f"Rate limit hit. Pausing 15s... (Attempt {attempt+1}/{max_retries})")
-                time.sleep(15)
+            # Check for 429 in message or status code
+            is_429 = "429" in str(e) or (hasattr(e, 'status_code') and e.status_code == 429)
+            
+            if is_429 and attempt < max_retries - 1:
+                wait_time = 15 * (2 ** attempt)  # 15s, 30s, 60s, 120s...
+                print(f"⚠️ Rate limit hit. Pausing {wait_time}s... (Attempt {attempt+1}/{max_retries})")
+                time.sleep(wait_time)
             else:
                 raise e
 

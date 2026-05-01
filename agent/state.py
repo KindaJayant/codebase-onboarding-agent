@@ -11,7 +11,7 @@ class AgentState(TypedDict, total=False):
     # ── inputs (set once at invocation) ──────────────────────────────────
     repo_url: str
     repo_name: str
-    api_key: str            # OpenRouter API key (passed via state so nodes can use it)
+    api_key: str            # Gemini API key (passed via state so nodes can use it)
 
     # ── intermediate results ─────────────────────────────────────────────
     repo_path: str           # local path to the cloned repo

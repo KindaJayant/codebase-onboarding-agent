@@ -6,7 +6,7 @@
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-2D3748?style=for-the-badge&logo=langchain)](https://langchain-ai.github.io/langgraph/)
-[![OpenRouter](https://img.shields.io/badge/OpenRouter-Llama_3.3-6929F4?style=for-the-badge)](https://openrouter.ai/)
+[![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash_Lite-4285F4?style=for-the-badge)](https://ai.google.dev/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-522D80?style=for-the-badge)](https://www.trychroma.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 
@@ -19,7 +19,7 @@
 - 🔍 **Local Semantic Memory**: Implements **ChromaDB** with **local ONNX-backed embeddings** (`all-MiniLM-L6-v2`) for instant, private, and free semantic code search.
 - ⚡ **Real-time Pipeline Streaming**: A modern **FastAPI** backend streams live analysis progress directly to the UI via **WebSockets**.
 - 💅 **High-Fidelity Dashboard**: A gorgeous, dark-mode SPA built with **Tailwind CSS**, featuring dynamic metrics, interactive module maps, and architecture visualizations.
-- 🤖 **Flexible LLM Routing via OpenRouter**: Seamlessly routes through 100+ models, currently optimized for **Llama-3.3** to handle enterprise-scale repositories.
+- 🤖 **Gemini-Powered Analysis**: Uses **Gemini 2.5 Flash-Lite** by default, with automatic fallback support for a second Gemini model when quotas get tight.
 
 ---
 
@@ -66,8 +66,10 @@ pip install -r requirements.txt
 ### 2. Configure Environment
 Create a `.env` file in the root directory:
 ```env
-# Get yours at https://openrouter.ai/keys
-OPENROUTER_API_KEY=your_openrouter_api_key_here
+# Copy from .env.example and fill your key
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.5-flash-lite
+GEMINI_FALLBACK_MODELS=gemini-2.5-flash
 ```
 
 ### 3. Build Styles & Launch
@@ -80,6 +82,13 @@ uvicorn main:app --reload
 ```
 
 Visit **`http://localhost:8000`** and begin your first analysis.
+
+### 4. Optional health check
+The app exposes a lightweight Render-friendly health check at:
+
+```bash
+curl http://localhost:8000/healthz
+```
 
 ---
 
@@ -103,10 +112,16 @@ Visit **`http://localhost:8000`** and begin your first analysis.
 ## 🛠️ Technical Deep Dive
 
 ### Embedding Strategy
-By default, this agent uses **`all-MiniLM-L6-v2`** via the `chromadb` default embedding function. This runs completely on your CPU, ensuring that your codebase structure is never sent to a cloud embedding API, preserving your privacy and OpenRouter quotas.
+By default, this agent uses **`all-MiniLM-L6-v2`** via the `chromadb` default embedding function. This runs completely on your CPU, ensuring that your codebase structure is never sent to a cloud embedding API, preserving your privacy and Gemini quotas.
 
 ### Rate Limit Resilience
-The `nodes.py` engine features an **Exponential Backoff** retry loop. If OpenRouter's free-tier proxies hit a 429 Rate Limit, the agent will gracefully pause for 15 seconds and automatically resume, preventing UI crashes.
+The `nodes.py` engine features a short **retry/backoff loop** and a **model fallback path**. If the default Gemini model is under quota pressure, the agent will retry gracefully and can fall through to a configured secondary model.
+
+## 🚀 Free deployment
+
+This repo includes a [render.yaml](D:\projects\langchain-project\render.yaml) Blueprint for free Render deployment, which is a better fit than Vercel for this app because the analysis stream is delivered over a real WebSocket connection.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/KindaJayant/codebase-onboarding-agent/tree/fix/ui-and-api-error)
 
 ---
 

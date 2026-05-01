@@ -1,7 +1,7 @@
 {
   "name": "langchain-project",
   "version": "1.0.0",
-  "description": "A premium, LangGraph-powered GitHub repository analysis tool designed to generate senior-developer onboarding reports instantly. Built completely with modern async Python, Streamlit, ChromaDB, and Google's Gemini 2.0 Flash context modeling.",
+  "description": "A premium, LangGraph-powered GitHub repository analysis tool designed to generate senior-developer onboarding reports instantly. Built with async Python, FastAPI, ChromaDB, and Gemini 2.5 Flash-Lite reasoning.",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"

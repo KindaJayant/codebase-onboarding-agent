@@ -1,7 +1,7 @@
 fastapi
 uvicorn
 langgraph
-openai
+google-genai
 gitpython
 tree-sitter
 tree-sitter-python
@@ -9,3 +9,4 @@ tree-sitter-javascript
 tree-sitter-typescript
 chromadb
 python-dotenv
+python-multipart

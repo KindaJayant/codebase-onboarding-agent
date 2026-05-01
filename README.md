@@ -117,6 +117,13 @@ By default, this agent uses **`all-MiniLM-L6-v2`** via the `chromadb` default em
 ### Rate Limit Resilience
 The `nodes.py` engine features a short **retry/backoff loop** and a **model fallback path**. If the default Gemini model is under quota pressure, the agent will retry gracefully and can fall through to a configured secondary model.
 
+### Free-tier deployment note
+On Render's free instance size, local ChromaDB indexing can exceed the 512 MB memory limit for larger repositories. The included free Blueprint therefore disables semantic indexing by default so the main onboarding report remains stable. If you move to a larger instance, you can enable it again with:
+
+```env
+ENABLE_VECTOR_INDEX=true
+```
+
 ## 🚀 Free deployment
 
 This repo includes a [render.yaml](D:\projects\langchain-project\render.yaml) Blueprint for free Render deployment, which is a better fit than Vercel for this app because the analysis stream is delivered over a real WebSocket connection.

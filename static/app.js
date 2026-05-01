@@ -44,9 +44,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('search-input');
     const btnSearch = document.getElementById('btn-search');
     const searchResults = document.getElementById('search-results');
+    const searchTabLink = document.querySelector('.tab-link[href="#search"]');
     
     let currentRepoName = '';
     let currentRepoShortName = '';
+    let searchEnabled = true;
     
     // --- View Navigation ---
     function showView(viewId) {
@@ -237,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Dashboard Rendering ---
     function finalizeDashboard(state) {
         dashRepoName.textContent = currentRepoName;
+        searchEnabled = state.search_enabled !== false;
         
         // Store repo short name from server for search
         if (state.repo_name) {
@@ -271,10 +274,38 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.module_summaries) dashModuleMap.innerHTML = marked.parse(state.module_summaries);
         if (state.data_flow) dashDataFlow.innerHTML = marked.parse(state.data_flow);
         if (state.caveats) dashCaveats.innerHTML = marked.parse(state.caveats);
+
+        if (!searchEnabled) {
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.disabled = true;
+                searchInput.placeholder = 'Semantic search is disabled on the free deployment.';
+            }
+            if (btnSearch) {
+                btnSearch.disabled = true;
+                btnSearch.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            if (searchResults) {
+                searchResults.innerHTML = `<div class="bg-surface p-4 rounded-lg border border-outline-variant/10 text-on-surface-variant">Semantic search is disabled on this free deployment to stay within Render's memory limit.</div>`;
+            }
+            if (searchTabLink) {
+                searchTabLink.classList.add('opacity-50');
+            }
+        } else {
+            if (searchInput) {
+                searchInput.disabled = false;
+                searchInput.placeholder = 'Ask questions like: Where is the authentication logic?';
+            }
+            if (btnSearch) {
+                btnSearch.disabled = false;
+                btnSearch.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
     }
 
     // --- Search Logic ---
     btnSearch.addEventListener('click', async () => {
+        if (!searchEnabled) return;
         const query = searchInput.value.trim();
         if(!query) return;
         

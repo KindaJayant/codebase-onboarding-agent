@@ -14,3 +14,5 @@ services:
         value: gemini-2.5-flash-lite
       - key: GEMINI_FALLBACK_MODELS
         value: gemini-2.5-flash
+      - key: ENABLE_VECTOR_INDEX
+        value: "false"

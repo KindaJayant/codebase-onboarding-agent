@@ -15,6 +15,7 @@ from utils import vectorstore
 load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
+ENABLE_VECTOR_INDEX = os.getenv("ENABLE_VECTOR_INDEX", "false").lower() in {"1", "true", "yes", "on"}
 
 app = FastAPI(title="Codebase Onboarding Agent")
 GRAPH = build_graph()
@@ -36,6 +37,7 @@ def healthz():
         "status": "ok",
         "provider": "gemini",
         "model": GEMINI_MODEL,
+        "vector_indexing": ENABLE_VECTOR_INDEX,
     }
 
 
@@ -101,22 +103,6 @@ async def websocket_endpoint(websocket: WebSocket):
                 })
                 final_state.update(updates)
 
-        # Build Vector Store (uses local embeddings, no API key needed)
-        await websocket.send_json({"type": "progress", "node": "vectorstore", "message": "Indexing vectorstore..."})
-        try:
-            await asyncio.to_thread(
-                vectorstore.initialize_vector_store,
-                final_state['repo_path'], repo_name
-            )
-        except Exception as e:
-            print("Vectorstore error:", e)
-            import traceback
-            traceback.print_exc()
-        finally:
-            repo_path = final_state.get("repo_path")
-            if repo_path and os.path.isdir(repo_path):
-                shutil.rmtree(repo_path, ignore_errors=True)
-
         # Build a JSON-safe state to send to the frontend
         # (metrics dict is always JSON-safe, but tech_stack might have issues)
         safe_state = {}
@@ -134,9 +120,26 @@ async def websocket_endpoint(websocket: WebSocket):
         
         # Include repo_name for search
         safe_state['repo_name'] = repo_name
+        safe_state['search_enabled'] = ENABLE_VECTOR_INDEX
             
         await websocket.send_json({"type": "complete", "state": safe_state})
+
+        if ENABLE_VECTOR_INDEX:
+            await websocket.send_json({"type": "progress", "node": "vectorstore", "message": "Indexing vectorstore..."})
+            try:
+                await asyncio.to_thread(
+                    vectorstore.initialize_vector_store,
+                    final_state['repo_path'], repo_name
+                )
+            except Exception as e:
+                print("Vectorstore error:", e)
+                import traceback
+                traceback.print_exc()
+
         await websocket.close()
+        repo_path = final_state.get("repo_path")
+        if repo_path and os.path.isdir(repo_path):
+            shutil.rmtree(repo_path, ignore_errors=True)
         
     except WebSocketDisconnect:
         print("Client disconnected")
@@ -154,6 +157,12 @@ class SearchRequest(BaseModel):
 
 @app.post("/api/search")
 def search_api(request: SearchRequest):
+    if not ENABLE_VECTOR_INDEX:
+        return {
+            "documents": [[]],
+            "metadatas": [[]],
+            "error": "Semantic search is disabled on this free deployment to stay within the memory limit.",
+        }
     results = vectorstore.search_codebase(
         request.repo_name,
         request.query,

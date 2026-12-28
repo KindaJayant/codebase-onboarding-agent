@@ -1,10 +1,10 @@
 {
   "name": "langchain-project",
   "version": "1.0.0",
-  "description": "A premium, LangGraph-powered GitHub repository analysis tool designed to generate senior-developer onboarding reports instantly. Built completely with modern async Python, Streamlit, ChromaDB, and Google's Gemini 2.0 Flash context modeling.",
+  "description": "Tailwind build for the FastAPI repository onboarding assistant",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --check static/app.js && python3 -m unittest test_submission"
   },
   "repository": {
     "type": "git",

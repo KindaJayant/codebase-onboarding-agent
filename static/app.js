@@ -1,3 +1,8 @@
+function asText(value) {
+    const el = document.createElement('span');
+    el.textContent = value;
+    return el.innerHTML;
+}
 document.addEventListener('DOMContentLoaded', () => {
     // --- DOM Elements ---
     
@@ -134,7 +139,8 @@ document.addEventListener('DOMContentLoaded', () => {
     analyzeForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const url = urlInput.value.trim();
-        if (!url) return;
+        if (!url || !document.getElementById('remote').checked) return;
+        document.getElementById('remote').checked = false;
 
         // Strip url to get name
         try {
@@ -192,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentNodeIdx = -1;
 
         ws.onopen = () => {
-            ws.send(JSON.stringify({ repo_url: url }));
+            ws.send(JSON.stringify({ repo_url: url, allow_remote: true }));
             setStepState(nodeOrder[0], 'active');
             currentNodeIdx = 0;
         };
@@ -251,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
             items.forEach((item, idx) => {
                 const colors = ['bg-[#304671] text-[#9fb5e7]', 'bg-emerald-900/50 text-emerald-400', 'bg-purple-900/50 text-purple-400'];
                 const color = colors[idx % colors.length];
-                dashTechPills.innerHTML += `<span class="${color} px-2.5 py-0.5 rounded text-xs font-mono border border-white/5">${item}</span>`;
+                dashTechPills.innerHTML += `<span class="${color} px-2.5 py-0.5 rounded text-xs font-mono border border-white/5">${asText(item)}</span>`;
             });
         }
 
@@ -266,11 +272,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Render Markdown content
-        if (state.report) dashReportContent.innerHTML = marked.parse(state.report);
-        if (state.entry_points) dashEntryPoints.innerHTML = marked.parse(state.entry_points);
-        if (state.module_summaries) dashModuleMap.innerHTML = marked.parse(state.module_summaries);
-        if (state.data_flow) dashDataFlow.innerHTML = marked.parse(state.data_flow);
-        if (state.caveats) dashCaveats.innerHTML = marked.parse(state.caveats);
+        if (state.report) dashReportContent.innerHTML = DOMPurify.sanitize(marked.parse(state.report), {USE_PROFILES: {html: true}, FORBID_TAGS: ["img", "video", "audio", "form", "style"]});
+        if (state.entry_points) dashEntryPoints.innerHTML = DOMPurify.sanitize(marked.parse(state.entry_points), {USE_PROFILES: {html: true}, FORBID_TAGS: ["img", "video", "audio", "form", "style"]});
+        if (state.module_summaries) dashModuleMap.innerHTML = DOMPurify.sanitize(marked.parse(state.module_summaries), {USE_PROFILES: {html: true}, FORBID_TAGS: ["img", "video", "audio", "form", "style"]});
+        if (state.data_flow) dashDataFlow.innerHTML = DOMPurify.sanitize(marked.parse(state.data_flow), {USE_PROFILES: {html: true}, FORBID_TAGS: ["img", "video", "audio", "form", "style"]});
+        if (state.caveats) dashCaveats.innerHTML = DOMPurify.sanitize(marked.parse(state.caveats), {USE_PROFILES: {html: true}, FORBID_TAGS: ["img", "video", "audio", "form", "style"]});
     }
 
     // --- Search Logic ---
@@ -293,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
             
             if (data.error) {
-                searchResults.innerHTML = `<div class="text-error p-4">${data.error}</div>`;
+                searchResults.innerHTML = `<div class="text-error p-4">${asText(data.error)}</div>`;
             } else if (data.documents && data.documents[0] && data.documents[0].length > 0) {
                 const docs = data.documents[0];
                 const metas = data.metadatas[0];
@@ -304,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="bg-surface-container border border-outline-variant/10 rounded-lg p-4">
                             <div class="flex items-center gap-2 mb-3 text-xs font-mono text-accent">
                                 <span class="material-symbols-outlined text-[16px]">description</span>
-                                ${file}
+                                ${asText(file)}
                             </div>
                             <pre class="bg-surface-container-lowest p-3 rounded text-sm overflow-x-auto text-on-surface-variant font-mono border border-outline-variant/5"><code>${doc.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>
                         </div>
@@ -314,7 +320,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 searchResults.innerHTML = `<div class="text-on-surface-variant p-4 text-center">No structural matches found in the codebase.</div>`;
             }
         } catch (e) {
-            searchResults.innerHTML = `<div class="text-error p-4">Error executing semantic search: ${e.message}</div>`;
+            searchResults.innerHTML = `<div class="text-error p-4">Error executing semantic search: ${asText(e.message)}</div>`;
         }
         
         btnSearch.innerHTML = `Query`;

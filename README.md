@@ -2,11 +2,11 @@
 
 Start with a public GitHub URL and follow the analysis over a WebSocket. Inspect the suggested entry points, then use semantic search to check the report against source snippets.
 
-**Data boundary.** The server clones the repository. Tree-sitter extracts symbols and Chroma stores an index locally under db/. The embedding model runs locally. Report generation sends the file tree, selected file contents and symbols to OpenRouter and its model provider. Only use public, secret-free projects you have permission to share. The consent check cannot establish repository visibility or detect secrets.
+**Data boundary.** The server clones the repository. Tree-sitter extracts symbols and Chroma stores an index locally under db/. The embedding model runs locally. Report generation sends the file tree, selected file contents and symbols to Google Gemini or to OpenRouter and its model provider. Only use public, secret-free projects you have permission to share. The consent check cannot establish repository visibility or detect secrets.
 
 ## Run locally
 
-Use Python 3.11, Git and a virtual environment. Put OPENROUTER_API_KEY in an untracked .env file.
+Use Python 3.11, Git and a virtual environment. Set GEMINI_API_KEY in an untracked .env file for direct Google Gemini access. GEMINI_MODEL defaults to gemini-3.1-flash-lite. If no Gemini key is set, configure OPENROUTER_API_KEY instead.
 
 ```sh
 pip install -r requirements.txt
@@ -23,4 +23,4 @@ Keep this single-user service on loopback. There is no user isolation, provider 
 
 ## Model choice
 
-The default openrouter/free router selects an available free model. Provider selection can differ across requests and generated reports may vary. To pin a provider model, set OPENROUTER_MODEL in .env before starting. Check pricing and repository disclosure rules before running a paid model. An API key and internet access are required.
+When using OpenRouter, the default openrouter/free router selects an available free model. Provider selection can differ across requests and generated reports may vary. To pin a provider model, set OPENROUTER_MODEL in .env before starting. Check pricing and repository disclosure rules before running a paid model. An API key and internet access are required.

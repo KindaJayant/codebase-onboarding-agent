@@ -12,7 +12,7 @@ from agent.graph import build_graph
 from utils import vectorstore
 
 load_dotenv()
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+MODEL_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("OPENROUTER_API_KEY")
 
 app = FastAPI()
 
@@ -29,8 +29,8 @@ def read_root():
 @app.websocket("/ws/analyze")
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
-    if not OPENROUTER_API_KEY:
-        await websocket.send_json({"type": "error", "message": "No OPENROUTER_API_KEY found in .env file."})
+    if not MODEL_KEY:
+        await websocket.send_json({"type": "error", "message": "No GEMINI_API_KEY or OPENROUTER_API_KEY found in .env file."})
         await websocket.close()
         return
 
@@ -52,7 +52,7 @@ async def websocket_endpoint(websocket: WebSocket):
         initial_state = {
             "repo_url": repo_url,
             "repo_name": repo_name,
-            "api_key": OPENROUTER_API_KEY
+            "api_key": MODEL_KEY
         }
         
         final_state = {}

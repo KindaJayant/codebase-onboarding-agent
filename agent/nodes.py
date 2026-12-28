@@ -21,14 +21,17 @@ from utils import parser as parser_utils
 
 # ── Model Configuration ─────────────────────────────────────────────────────
 def configured_model():
+    if os.getenv("GEMINI_API_KEY"):
+        return os.getenv("GEMINI_MODEL") or "gemini-3.1-flash-lite"
     return os.getenv("OPENROUTER_MODEL", "").strip() or "openrouter/free"
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
 def _call_llm(api_key: str, prompt: str) -> str:
-    """Send a single prompt to OpenRouter and return the text response."""
+    """Send a single prompt to the configured provider and return the text response."""
     client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
+        base_url=("https://generativelanguage.googleapis.com/v1beta/openai/"
+                  if os.getenv("GEMINI_API_KEY") else "https://openrouter.ai/api/v1"),
         api_key=api_key,
     )
     

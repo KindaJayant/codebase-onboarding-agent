@@ -6,7 +6,7 @@ Start with a public GitHub URL and follow the analysis over a WebSocket. Inspect
 
 ## Run locally
 
-Use Python 3.11, Git and a virtual environment. Put OPENROUTER_API_KEY in an untracked .env file.
+Use Python 3.11, Git and a virtual environment. Set GEMINI_API_KEY in an untracked .env file for direct Google Gemini access. GEMINI_MODEL defaults to gemini-3.1-flash-lite. If no Gemini key is set, configure OPENROUTER_API_KEY instead.
 
 ```sh
 pip install -r requirements.txt
@@ -23,4 +23,4 @@ Keep this single-user service on loopback. There is no user isolation, provider 
 
 ## Model choice
 
-The default openrouter/free router selects an available free model. Provider selection can differ across requests and generated reports may vary. To pin a provider model, set OPENROUTER_MODEL in .env before starting. Check pricing and repository disclosure rules before running a paid model. An API key and internet access are required.
+When using OpenRouter, the default openrouter/free router selects an available free model. Provider selection can differ across requests and generated reports may vary. To pin a provider model, set OPENROUTER_MODEL in .env before starting. Check pricing and repository disclosure rules before running a paid model. An API key and internet access are required.

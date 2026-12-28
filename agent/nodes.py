@@ -20,7 +20,8 @@ from utils import repo as repo_utils
 from utils import parser as parser_utils
 
 # ── Model Configuration ─────────────────────────────────────────────────────
-OPENROUTER_MODEL = "qwen/qwen3-coder:free"
+def configured_model():
+    return os.getenv("OPENROUTER_MODEL", "").strip() or "openrouter/free"
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -35,7 +36,7 @@ def _call_llm(api_key: str, prompt: str) -> str:
     for attempt in range(max_retries):
         try:
             response = client.chat.completions.create(
-                model=OPENROUTER_MODEL,
+                model=configured_model(),
                 messages=[{"role": "user", "content": prompt}],
             )
             return response.choices[0].message.content

@@ -20,3 +20,7 @@ The compiled stylesheet is checked in. To rebuild it run npm ci followed by npx 
 ## Limits
 
 Keep this single-user service on loopback. There is no user isolation, provider budget enforcement or guaranteed cleanup. Repositories with the same name can collide. Use a disposable directory for each project. Treat generated reports as hypotheses and check the actual source before following instructions.
+
+## Model choice
+
+The default openrouter/free router selects an available free model. Provider selection can differ across requests and generated reports may vary. To pin a provider model, set OPENROUTER_MODEL in .env before starting. Check pricing and repository disclosure rules before running a paid model. An API key and internet access are required.

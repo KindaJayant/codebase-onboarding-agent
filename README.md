@@ -2,7 +2,7 @@
 
 Start with a public GitHub URL and follow the analysis over a WebSocket. Inspect the suggested entry points, then use semantic search to check the report against source snippets.
 
-**Data boundary.** The server clones the repository. Tree-sitter extracts symbols and Chroma stores an index locally under db/. The embedding model runs locally. Report generation sends the file tree, selected file contents and symbols to OpenRouter and its model provider. Only use public, secret-free projects you have permission to share. The consent check cannot establish repository visibility or detect secrets.
+**Data boundary.** The server clones the repository. Tree-sitter extracts symbols and Chroma stores an index locally under db/. The embedding model runs locally. Report generation sends the file tree, selected file contents and symbols to Google Gemini or to OpenRouter and its model provider. Only use public, secret-free projects you have permission to share. The consent check cannot establish repository visibility or detect secrets.
 
 ## Run locally
 

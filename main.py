@@ -1,3 +1,4 @@
+from submission import approved_url
 import os
 import json
 import asyncio
@@ -33,18 +34,19 @@ async def websocket_endpoint(websocket: WebSocket):
         await websocket.close()
         return
 
-    graph = build_graph()
+
 
     try:
         data = await websocket.receive_text()
         request_data = json.loads(data)
-        repo_url = request_data.get("repo_url")
+        repo_url = approved_url(request_data)
         
         if not repo_url:
-            await websocket.send_json({"type": "error", "message": "Empty repo URL"})
+            await websocket.send_json({"type": "error", "message": "Enter a GitHub repository URL and approve remote analysis."})
             await websocket.close()
             return
             
+        graph = build_graph()
         repo_name = repo_url.rstrip("/").split("/")[-1].replace(".git", "")
         
         initial_state = {
@@ -105,7 +107,7 @@ async def websocket_endpoint(websocket: WebSocket):
         print("Client disconnected")
     except Exception as e:
         try:
-            await websocket.send_json({"type": "error", "message": str(e)})
+            await websocket.send_json({"type": "error", "message": "Analysis failed. Check server logs."})
         except Exception:
             pass
         import traceback
@@ -125,4 +127,4 @@ def search_api(request: SearchRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
